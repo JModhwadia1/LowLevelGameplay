@@ -1,5 +1,7 @@
 #pragma once
 #include <arithmetic_concept.h>
+#include <cmath>
+
 
 namespace LLGP
 {
@@ -22,12 +24,12 @@ namespace LLGP
 #pragma   endregion
 		
 		float GetSqrMagnitude() { return x * x + y * y; }
-		float GetMagnitude() { return sqrt(GetSqrMagnitude());}
+		float GetMagnitude() { return std::sqrt(GetSqrMagnitude());}
 		Vector2<T>& Normalise() { *this /= GetMagnitude(); return *this; }
 		Vector2<T> Normalised() { return *this / GetMagnitude(); }
 		
 		static float Dot(const Vector2<T> lhs, const Vector2<T> rhs) { return (float)(lhs.x * rhs.x + lhs.y + rhs.y); }
-		static float Angle(Vector2<T> lhs, Vector2<T> rhs) { return acos(Dot(lhs.Normalised(), rhs.Normalised())); }
+		static float Angle(Vector2<T> lhs, Vector2<T> rhs) { return std::acos(Dot(lhs.Normalised(), rhs.Normalised())); }
 
 		static const Vector2 zero;
 		static const Vector2 one;

@@ -1,40 +1,39 @@
 #include <SFML/Graphics.hpp>
 #include <chrono>
-#include "Player.h"
+#include "GameObject.h"
+#include "SpriteRenderer.h"
+#include "PlayerController.h"
+#include "Rigidbody2D.h"
 
-
-
-
-int main()
+int main() 
 {
-	Player* mPlayer = nullptr;
+	sf::RenderWindow window(sf::VideoMode(1200, 1200), "Component System");
 
-	sf::RenderWindow window(sf::VideoMode(1200, 1200), "SFML works!");
-	//sf::CircleShape shape(100.f);
-	//shape.setFillColor(sf::Color::Green);
+	// Load Texture
+	sf::Texture playerTexture;
 
-	sf::Texture texture;
-	if (!texture.loadFromFile("Textures/player.png", sf::IntRect(0,0,5,11)))
-	{
-		return EXIT_FAILURE;
-	}
+	if (!playerTexture.loadFromFile("Textures/player.png")) return -1;
 
-	mPlayer = new Player(texture);
+
+	// 1. Create the empty object
+	GameObject* myPlayer = new GameObject();
+
+	myPlayer->AddComponent<SpriteRenderer>(playerTexture);
+	myPlayer->AddComponent<PlayerController>();
+	myPlayer->AddComponent<Rigidbody2D>();
 
 	auto timePoint = std::chrono::steady_clock::now();
-
-	/*sf::Sprite sprite(texture);*/
 
 	while (window.isOpen())
 	{
 		sf::Event event;
 		while (window.pollEvent(event))
 		{
-			if (event.type == sf::Event::Closed)
+			if (event.type == sf::Event::Closed) {
 				window.close();
+			}
 		}
 
-		// Get Deltatime
 		float dt;
 		{
 			const auto newTimePoint = std::chrono::steady_clock::now();
@@ -42,12 +41,16 @@ int main()
 			timePoint = newTimePoint;
 		}
 
-		mPlayer->Update(dt);
-		
+		// Update the GameObject (which updates all attached components)
+		myPlayer->Update(dt);
+
 		window.clear();
-		mPlayer->Render(window);
+		myPlayer->Render(window);
 		window.display();
 	}
 
+	delete myPlayer;
 	return 0;
+
+
 }
